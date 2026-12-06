@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>codex 破甲：Codex CLI 接入破甲中转站的配置与分组选择</title>
+<meta name="description" content="codex 破甲怎么做：Codex CLI 接破甲中转站的 base_url 与 Key 配置、破甲后仍不降智的分组怎么选、提示词原样透传怎么验证、404/401/403 对照排查。">
+<meta name="keywords" content="codex破甲,codex破甲中转,codex接入中转站,codex base_url,破甲中转站,不降智,Codex CLI">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kuku-momo.github.io/codex-pojia/">
+<meta property="og:type" content="article"><meta property="og:title" content="codex 破甲：Codex CLI 接入破甲中转站的配置与分组选择">
+<meta property="og:description" content="codex 破甲怎么做：Codex CLI 接破甲中转站的 base_url 与 Key 配置、破甲后仍不降智的分组怎么选、提示词原样透传怎么验证、404/401/403 对照排查。"><meta property="og:url" content="https://kuku-momo.github.io/codex-pojia/">
+<style>body{font:16px/1.78 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0b1220;color:#dbeafe;margin:0}
+.wrap{max-width:780px;margin:0 auto;padding:44px 22px 70px}
+nav{font-size:14px;color:#7f93b5;margin-bottom:24px}
+nav a{color:#67a4ff;text-decoration:none;margin-right:14px}
+h1{font-size:28px;line-height:1.35;margin:0 0 10px;letter-spacing:-.01em}
+.lead{color:#a9bad4;margin-bottom:20px}
+h2{font-size:19px;margin:30px 0 10px;padding-top:12px;border-top:1px solid #1c2740;color:#cfe0ff}
+p,li{color:#c2d0e6}
+ul,ol{margin:10px 0 10px 22px}li{margin:5px 0}
+code{background:#141f36;border:1px solid #1e2c49;border-radius:5px;padding:1px 6px;font-size:14px;color:#8fb8ff}
+pre{background:#101a2e;border:1px solid #1e2c49;border-radius:10px;padding:14px;overflow-x:auto}
+pre code{background:none;border:0;color:#cfe0ff;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #1e2c49;padding:7px 10px;text-align:left}th{background:#101a2e;color:#a9bad4}
+.cta{display:block;background:linear-gradient(135deg,#2f6bff,#6b46ff);color:#fff;text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:600;text-align:center;margin:22px 0}
+.note{background:#0f1a2c;border-left:3px solid #2f6bff;border-radius:0 8px 8px 0;padding:11px 15px;margin:14px 0;color:#a9bad4}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid #1c2740;color:#6b7f9e;font-size:13px}
+footer a{color:#67a4ff;text-decoration:none;margin-right:12px}
+.tags{font-size:13px;color:#7f93b5;margin-top:18px;line-height:1.9}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"codex 破甲：接入破甲中转站","inLanguage":"zh-CN","step":[{"@type":"HowToStep","position":1,"name":"设置 base_url","text":"OPENAI_BASE_URL=https://ai.tt2066.top/v1"},{"@type":"HowToStep","position":2,"name":"设置 Key 与模型","text":"OPENAI_API_KEY 填中转 Key，模型名填已启用的分组模型"},{"@type":"HowToStep","position":3,"name":"选分组","text":"日常用 CX 0.13–0.18，要稳要智商用 0.18–0.25 的不降智分组"},{"@type":"HowToStep","position":4,"name":"验证未被改写","text":"用结构特征明显的提示词连跑三次，比对输出结构是否一致"}]}</script>
+</head><body><div class="wrap">
+<nav><a href="https://kuku-momo.github.io/">文档入口</a><a href="https://kuku-momo.github.io/pojia-cloud/">过云中转站</a><a href="https://kuku-momo.github.io/codex-pojia/">codex破甲</a><a href="https://kuku-momo.github.io/claude-pojia/">claude破甲</a><a href="https://kuku-momo.github.io/pojia-rates/">倍率表</a></nav>
+<h1>codex 破甲：把 Codex CLI 接到破甲中转站</h1>
+<p class="lead">Codex 跑的是 OpenAI 协议，配置只有两行。真正影响体验的是分组——选到混池特惠，破甲了但会排队；选到 Fast 通道，不排队但口径被改。</p>
+
+<h2>破甲在这里指什么</h2>
+<p>不是改你本地的 Codex，而是<b>上游提示词原样透传</b>：你的指令不被改写、不被塞回官方口径，模型按你给的要求回答。本地 Codex 版本、插件、快捷键都不受影响。</p>
+
+<h2>两行配置</h2>
+<pre><code>export OPENAI_BASE_URL="https://ai.tt2066.top/v1"
+export OPENAI_API_KEY="&lt;中转 Key&gt;"</code></pre>
+<p>模型名填账号里已启用的那个。base 带 <code>/v1</code>——Codex 会自己拼 <code>/chat/completions</code>。</p>
+
+<h2>分组决定体验</h2>
+<table>
+<tr><th>场景</th><th>分组段</th><th>代价</th></tr>
+<tr><td>日常跑量、跑测试</td><td>CX 0.13–0.18</td><td>混池，限流排队</td></tr>
+<tr><td>要稳、要智商、写生产代码</td><td>CX 0.18–0.25（不降智）</td><td>单价高一点</td></tr>
+<tr><td>对质量最挑</td><td>CX040 官key 0.5×</td><td>贵，但口径最正</td></tr>
+<tr><td>要低延迟、不在乎改写</td><td>CX008-GPT-Fast 0.18×</td><td>会改口径</td></tr>
+</table>
+<p><a href="https://kuku-momo.github.io/pojia-rates/">完整倍率总表（43 组）→</a></p>
+
+<h2>验证没被降智</h2>
+<p>用一个结构特征明显的提示词，连跑三次，比对输出结构是否一致。措辞每次都不一样是正常的（采样随机），<b>结构被动过</b>才是问题：键名被换、多出免责声明、被拒答。</p>
+
+<h2>常见报错</h2>
+<ul>
+<li><b>404</b>：base 少 <code>/v1</code> 或重复加了；</li>
+<li><b>401</b>：Key 复制不全；</li>
+<li><b>403</b>：模型未启用；</li>
+<li><b>429</b>：并发打满，退避重试，别继续加压。</li>
+</ul>
+
+<a class="cta" href="https://ai.tt2066.top/">打开模型站</a>
+<p class="tags">#codex破甲 #codex中转站 #破甲中转站 #API中转站 #不降智 #过云中转站</p>
+<footer><a href="https://www.tt2066.top">主站</a><a href="https://ai.tt2066.top">模型站</a><a href="https://kuku-momo.github.io/pojia-rates/">倍率表</a><a href="https://kuku-momo.github.io/">文档入口</a></footer>
+</div></body></html>
